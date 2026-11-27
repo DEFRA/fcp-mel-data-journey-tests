@@ -1,24 +1,32 @@
-FROM node:24.22.1-slim
+FROM python:3.12-slim
 
-ENV TZ="Europe/London"
+ENV TZ="Europe/London" \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
 
 USER root
 
 RUN apt-get update -qq \
-    && apt-get install -qqy \
+    && apt-get install -qqy --no-install-recommends \
     curl \
-    zip \
-    openjdk-17-jre-headless
+    unzip \
+    ca-certificates \
+    openjdk-17-jre-headless \
+    && rm -rf /var/lib/apt/lists/*
 
-RUN curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" \
-    && unzip awscliv2.zip \
-    && ./aws/install
+RUN curl -sSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" \
+    && unzip -q awscliv2.zip \
+    && ./aws/install \
+    && rm -rf awscliv2.zip aws
 
 WORKDIR /app
 
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
 COPY . .
-RUN npm install
+RUN chmod +x ./entrypoint.sh ./bin/publish-tests.sh
 
 ENTRYPOINT [ "./entrypoint.sh" ]
 
-# This is downloading the linux amd64 aws cli. For M1 macs build and run with the --platform=linux/amd64 argument. eg docker build . --platform=linux/amd64
+# For Apple Silicon / M1+ local builds, pass --platform=linux/amd64 when needed.

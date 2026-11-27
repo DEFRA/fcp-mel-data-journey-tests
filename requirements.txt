@@ -1,0 +1,8 @@
+pytest>=8.3.0
+pytest-bdd>=9.0.0
+pytest-sugar>=1.0.0
+pytest-html>=4.2.0
+allure-pytest>=2.13.5
+boto3>=1.35.0
+pymongo>=4.9.0
+python-dotenv>=1.0.0
