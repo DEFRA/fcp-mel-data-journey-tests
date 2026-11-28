@@ -1,0 +1,14 @@
+[tool.pytest.ini_options]
+testpaths = ["step_defs"]
+python_files = ["test_*.py"]
+addopts = "-v --tb=short --html=reports/report.html --self-contained-html --alluredir=reports/allure-results"
+log_cli = true
+log_cli_level = "INFO"
+log_file = "reports/logs/pytest_debug.log"
+log_file_level = "DEBUG"
+markers = [
+    "sanity: quick smoke/sanity checks for S3 to MongoDB ingestion",
+    "batch: multi-file and batch CSV loading tests",
+    "idempotency: re-run and duplicate record verification",
+    "negative: error handling and failed status checks",
+]
