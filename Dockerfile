@@ -8,13 +8,13 @@ USER root
 
 RUN apt-get update -qq \
     && apt-get install -qqy --no-install-recommends \
-    curl \
-    unzip \
     ca-certificates \
+    curl \
     openjdk-17-jre-headless \
+    unzip \
     && rm -rf /var/lib/apt/lists/*
 
-RUN curl -sSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" \
+RUN curl --proto '=https' --proto-redir '=https' -sSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" \
     && unzip -q awscliv2.zip \
     && ./aws/install \
     && rm -rf awscliv2.zip aws
@@ -22,7 +22,7 @@ RUN curl -sSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "aws
 WORKDIR /app
 
 COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --only-binary :all: -r requirements.lock.txt
 
 COPY . .
 RUN chmod +x ./entrypoint.sh ./bin/publish-tests.sh

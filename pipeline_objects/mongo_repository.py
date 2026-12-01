@@ -21,7 +21,7 @@ class IngestionRepository:
             self.records = self.db["staging_records"]
             logger.debug("Connected to MongoDB db=%s", settings.mongo_db_name)
         except PyMongoError as exc:
-            logger.error("MongoDB connection failed: %s", exc)
+            logger.exception("MongoDB connection failed: %s", exc)
             raise
 
     def count_staging_records(self, project_id: str | None = None, file_id: str | None = None, run_id: str | None = None) -> int:

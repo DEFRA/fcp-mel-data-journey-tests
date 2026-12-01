@@ -38,7 +38,7 @@ class S3StorageClient:
             self.client.upload_file(local_path, self.bucket, s3_key)
             return s3_key
         except (ClientError, BotoCoreError) as exc:
-            logger.error("S3 upload failed for key %s: %s", s3_key, exc)
+            logger.exception("S3 upload failed for key %s: %s", s3_key, exc)
             raise
 
     def object_exists(self, s3_key: str) -> bool:
@@ -51,7 +51,7 @@ class S3StorageClient:
             if code in ("404", "NoSuchKey", "NotFound"):
                 logger.debug("S3 object not found: %s", s3_key)
                 return False
-            logger.error("Error checking S3 object %s: %s", s3_key, exc)
+            logger.exception("Error checking S3 object %s: %s", s3_key, exc)
             raise
 
     def delete_object(self, s3_key: str) -> None:
