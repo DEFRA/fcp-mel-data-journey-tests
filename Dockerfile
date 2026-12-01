@@ -14,8 +14,8 @@ RUN apt-get update -qq \
     unzip \
     && rm -rf /var/lib/apt/lists/*
 
-RUN curl --proto '=https' --proto-redir '=https' -sSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" \
-    && unzip -q awscliv2.zip \
+ADD https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip awscliv2.zip
+RUN unzip -q awscliv2.zip \
     && ./aws/install \
     && rm -rf awscliv2.zip aws
 

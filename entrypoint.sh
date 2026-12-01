@@ -29,11 +29,11 @@ echo "Running pytest with PROFILE='${PROFILE}' -> pytest ${PYTEST_ARGS[*]}"
 pytest "${PYTEST_ARGS[@]}"
 TEST_EXIT_CODE=$?
 
-if [ -x "./bin/publish-tests.sh" ]; then
+if [[ -x "./bin/publish-tests.sh" ]]; then
   echo "Publishing test reports via ./bin/publish-tests.sh (test exit code: ${TEST_EXIT_CODE})"
   ./bin/publish-tests.sh || PUBLISH_EXIT_CODE=$?
   PUBLISH_EXIT_CODE=${PUBLISH_EXIT_CODE:-0}
-  if [ "${PUBLISH_EXIT_CODE}" -ne 0 ]; then
+  if [[ "${PUBLISH_EXIT_CODE}" -ne 0 ]]; then
     echo "Warning: ./bin/publish-tests.sh exited with ${PUBLISH_EXIT_CODE}" >&2
   fi
 else

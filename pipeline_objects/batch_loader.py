@@ -63,5 +63,5 @@ class BatchCsvLoader:
                 sha256_base64=sha256_b64,
             )
         except Exception as exc:
-            logger.error("Failed to parse CSV %s: %s", csv_path, exc)
+            logger.exception("Failed to parse CSV %s: %s", csv_path, exc)
             raise
