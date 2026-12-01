@@ -22,7 +22,7 @@ RUN unzip -q awscliv2.zip \
 WORKDIR /app
 
 COPY requirements.lock.txt ./
-RUN pip install --no-cache-dir --only-binary :all: -r requirements.lock.txt
+RUN pip install --no-cache-dir --only-binary :all: --require-hashes -r requirements.lock.txt
 
 COPY . .
 RUN chmod +x ./entrypoint.sh ./bin/publish-tests.sh
