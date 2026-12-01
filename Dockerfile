@@ -21,7 +21,7 @@ RUN unzip -q awscliv2.zip \
 
 WORKDIR /app
 
-COPY requirements.txt ./
+COPY requirements.lock.txt ./
 RUN pip install --no-cache-dir --only-binary :all: -r requirements.lock.txt
 
 COPY . .
