@@ -40,7 +40,8 @@ jobs:
           cache: "pip"
 
       - name: Install dependencies
-        run: pip install --only-binary :all: --require-hashes -r requirements.lock.txt
+        run: |
+         pip install --only-binary :all: --require-hashes -r requirements.lock.txt
 
       - name: Start dependencies with Docker Compose
         run: |
