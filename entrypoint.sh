@@ -1,22 +1,43 @@
-#!/bin/sh
+#!/usr/bin/env bash
+set -u
 
-echo "run_id: $RUN_ID"
-npm test
+PROFILE="${PROFILE:-}"
+ALLURE_DIR="${ALLURE_DIR:-reports/allure-results}"
 
-npm run report:publish
-publish_exit_code=$?
+mkdir -p "${ALLURE_DIR}"
 
-if [ $publish_exit_code -ne 0 ]; then
-  echo "failed to publish test results"
-  exit $publish_exit_code
+PYTEST_ARGS=(
+  -o "log_cli=true"
+  --alluredir="${ALLURE_DIR}"
+)
+
+case "${PROFILE}" in
+  "" | "default" | "all")
+    ;;
+  "sanity")
+    PYTEST_ARGS+=(-m "sanity")
+    ;;
+  "idempotency")
+    PYTEST_ARGS+=(-m "idempotency")
+    ;;
+  *)
+    PYTEST_ARGS+=(-m "${PROFILE}")
+    ;;
+esac
+
+echo "Running pytest with PROFILE='${PROFILE}' -> pytest ${PYTEST_ARGS[*]}"
+pytest "${PYTEST_ARGS[@]}"
+TEST_EXIT_CODE=$?
+
+if [[ -x "./bin/publish-tests.sh" ]]; then
+  echo "Publishing test reports via ./bin/publish-tests.sh (test exit code: ${TEST_EXIT_CODE})"
+  ./bin/publish-tests.sh || PUBLISH_EXIT_CODE=$?
+  PUBLISH_EXIT_CODE=${PUBLISH_EXIT_CODE:-0}
+  if [[ "${PUBLISH_EXIT_CODE}" -ne 0 ]]; then
+    echo "Warning: ./bin/publish-tests.sh exited with ${PUBLISH_EXIT_CODE}" >&2
+  fi
+else
+  echo "Warning: ./bin/publish-tests.sh not found or not executable" >&2
 fi
 
-# At the end of the test run, if the suite has failed we write a file called 'FAILED'
-if [ -f FAILED ]; then
-  echo "test suite failed"
-  cat ./FAILED
-  exit 1
-fi
-
-echo "test suite passed"
-exit 0
+exit "${TEST_EXIT_CODE}"

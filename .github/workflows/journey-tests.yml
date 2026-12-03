@@ -7,9 +7,70 @@ permissions:
 on:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      profile:
+        description: "Test profile to pass via PROFILE env var (e.g. sanity, idempotency)"
+        required: false
+        type: string
+        default: "sanity"
+
+env:
+  PROFILE: ${{ inputs.profile || 'sanity' }}
+  AWS_REGION: eu-west-2
+  AWS_ENDPOINT_URL: http://localhost:4566
+  AWS_ACCESS_KEY_ID: test
+  AWS_SECRET_ACCESS_KEY: test
+  S3_BUCKET: dev-fcp-mel-ingestion-files-c63f2
+  MONGO_URI: mongodb://localhost:27017/fcp-mel-data-ingestion-service
+  MONGO_DB_NAME: fcp-mel-data-ingestion-service
+  DEFAULT_PROJECT_ID: boothby
+
 jobs:
-  build:
+  journey-tests:
     name: Run Journey Tests
     runs-on: ubuntu-latest
     steps:
-      - uses: DEFRA/cdp-node-journey-test-suite-template/run-journey-tests@main
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+         pip install --only-binary :all: --require-hashes -r requirements.lock.txt
+
+      - name: Start dependencies with Docker Compose
+        run: |
+          docker compose up -d --wait mongodb localstack redis
+
+      - name: Run pytest suite
+        id: run_tests
+        run: |
+          set +e
+          mkdir -p reports/allure-results
+          pytest -o log_cli=true -m "${PROFILE}" \
+            --alluredir=reports/allure-results \
+            --html=reports/html-report/index.html \
+            --self-contained-html
+          EXIT_CODE=$?
+          echo "exit_code=${EXIT_CODE}" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Publish test reports
+        if: always()
+        run: |
+          if [ -x "./bin/publish-tests.sh" ]; then
+            ./bin/publish-tests.sh
+          fi
+
+      - name: Tear down Docker Compose
+        if: always()
+        run: docker compose down -v --remove-orphans
+
+      - name: Fail workflow if tests failed
+        if: always() && steps.run_tests.outputs.exit_code != '0'
+        run: exit "${{ steps.run_tests.outputs.exit_code }}"
