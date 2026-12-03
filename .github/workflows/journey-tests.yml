@@ -52,7 +52,10 @@ jobs:
         run: |
           set +e
           mkdir -p reports/allure-results
-          pytest -o log_cli=true -m "${PROFILE}" --alluredir=reports/allure-results
+          pytest -o log_cli=true -m "${PROFILE}" \
+            --alluredir=reports/allure-results \
+            --html=reports/html-report/index.html \
+            --self-contained-html
           EXIT_CODE=$?
           echo "exit_code=${EXIT_CODE}" >> "$GITHUB_OUTPUT"
           exit 0

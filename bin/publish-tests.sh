@@ -1,23 +1,33 @@
 #!/bin/sh
-set -eu
+set -u
 
 DIRECTORY="${REPORT_DIR:-$PWD/reports/html-report}"
+echo "[publish] REPORT DIR: $DIRECTORY"
+echo "[publish] RESULTS_OUTPUT_S3_PATH: ${RESULTS_OUTPUT_S3_PATH:-unset}"
 
 if [ -z "${RESULTS_OUTPUT_S3_PATH:-}" ]; then
-  echo "RESULTS_OUTPUT_S3_PATH is not set; skipping report upload"
+  echo "[publish] RESULTS_OUTPUT_S3_PATH is not set; skipping report upload"
   exit 0
 fi
 
 if [ ! -d "$DIRECTORY" ]; then
-  echo "$DIRECTORY is not found" >&2
+  echo "[publish] $DIRECTORY is not found" >&2
   exit 1
 fi
 
 if [ ! -f "$DIRECTORY/index.html" ]; then
-  echo "$DIRECTORY/index.html is not found" >&2
+  echo "[publish] $DIRECTORY/index.html is not found" >&2
   exit 1
 fi
 
-echo "Publishing test results from $DIRECTORY to $RESULTS_OUTPUT_S3_PATH"
+echo "[publish] Publishing test results from $DIRECTORY to $RESULTS_OUTPUT_S3_PATH..."
 aws s3 cp --quiet "$DIRECTORY" "$RESULTS_OUTPUT_S3_PATH" --recursive
-echo "Test results published to $RESULTS_OUTPUT_S3_PATH"
+rc=$?
+
+if [ "$rc" -ne 0 ]; then
+  echo "[publish] aws s3 cp failed with exit code $rc" >&2
+  exit "$rc"
+fi
+
+echo "[publish] Test results published to $RESULTS_OUTPUT_S3_PATH"
+aws s3 ls "$RESULTS_OUTPUT_S3_PATH" || true
