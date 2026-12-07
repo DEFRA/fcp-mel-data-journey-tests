@@ -1,0 +1,4 @@
+﻿HabitatTaxaMedium,project_ID,project_stage,Row_Key,Farm_Name,Crop_Name,Extent,Extent_Year_5,Extent_Year_15,Extent_Year_20,Yield_Crops,Yield_Crops_Year_5,Yield_Crops_Year_15,Yield_Crops_Year_25,Fertiliser_Applications,Fertiliser_Applications_Year_5,Fertiliser_Applications_Year_15,Fertiliser_Applications_Year_25,Manure_Applications,Manure_Applications_Year_5,Manure_Applications_Year_15,Manure_Applications_Year_25,PPP_Applications,PPP_Applications_Year_5,PPP_Applications_Year_15,PPP_Applications_Year_25,Crops_SoilType_Farmscoper,Crops_SoilManagement,Crops_Cover,Crops_UnderSowing
+Crops,1238279,PDP,BOO-CRO-0001,Boothby Lodge Farm,Winter Wheat,179,0,0,0,8.9,0,0,0,169.05,0,0,0,,,,,5,0,0,0,,,,
+Crops,1238279,PDP,BOO-CRO-0002,Boothby Lodge Farm,Spring Barley,248,0,0,0,7,0,0,0,82.8,0,0,0,,,,,5,0,0,0,,,,
+Crops,1238279,PDP,BOO-CRO-0003,Boothby Lodge Farm,Beans,104,0,0,0,2.7,0,0,0,0,0,0,0,,,,,5,0,0,0,,,,
