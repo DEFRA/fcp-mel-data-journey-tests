@@ -6,12 +6,12 @@ ENV TZ="Europe/London" \
 
 USER root
 
-RUN apt-get update -qq \
-    && apt-get install -qqy --no-install-recommends \
-    ca-certificates \
-    curl \
-    openjdk-17-jre-headless \
-    unzip \
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        openjdk-17-jre-headless \
+        unzip \
     && rm -rf /var/lib/apt/lists/*
 
 ADD https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip awscliv2.zip

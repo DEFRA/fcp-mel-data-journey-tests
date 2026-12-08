@@ -3,12 +3,15 @@ set -u
 
 PROFILE="${PROFILE:-}"
 ALLURE_DIR="${ALLURE_DIR:-reports/allure-results}"
+HTML_REPORT="${HTML_REPORT:-reports/html-report/index.html}"
 
 mkdir -p "${ALLURE_DIR}"
 
 PYTEST_ARGS=(
   -o "log_cli=true"
   --alluredir="${ALLURE_DIR}"
+  --html="${HTML_REPORT}"
+  --self-contained-html
 )
 
 case "${PROFILE}" in
