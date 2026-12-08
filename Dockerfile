@@ -10,7 +10,6 @@ RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         ca-certificates \
         curl \
-        openjdk-17-jre-headless \
         unzip \
     && rm -rf /var/lib/apt/lists/*
 
@@ -29,4 +28,4 @@ RUN chmod +x ./entrypoint.sh ./bin/publish-tests.sh
 
 ENTRYPOINT [ "./entrypoint.sh" ]
 
-# For Apple Silicon / M1+ local builds, pass --platform=linux/amd64 when needed.
+
